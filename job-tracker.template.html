@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actively — Job Search Tracker</title>
+<style>
+  :root{
+    --ink:#1d1d1f; --ink2:#3c3c43; --mut:#6e6e73; --mut2:#8e8e93;
+    --accent:#0071e3; --accent2:#0a84ff;
+    --green:#34c759; --orange:#ff9f0a; --gray:#8e8e93;
+    --glass:rgba(255,255,255,.55); --glass2:rgba(255,255,255,.38);
+    --hair:rgba(255,255,255,.65); --line:rgba(60,60,67,.12);
+    --shadow:0 8px 30px rgba(31,38,135,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter",Helvetica,Arial,sans-serif;
+       color:var(--ink);min-height:100vh;padding:38px 40px 70px;position:relative;overflow-x:hidden;
+       background:#eef1f7}
+  body::before{content:"";position:fixed;inset:-20%;z-index:-1;
+    background:
+      radial-gradient(40% 40% at 12% 14%,rgba(10,132,255,.30),transparent 60%),
+      radial-gradient(38% 38% at 88% 8%,rgba(255,55,95,.20),transparent 60%),
+      radial-gradient(45% 45% at 78% 92%,rgba(175,82,222,.22),transparent 60%),
+      radial-gradient(40% 40% at 20% 90%,rgba(48,209,88,.18),transparent 60%);
+    filter:blur(20px)}
+  a{color:inherit;text-decoration:none}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:6px}
+  h1{font-size:27px;font-weight:700;letter-spacing:-.5px}
+  .sub{color:var(--mut);font-size:13px;margin-top:6px;font-weight:450}
+  .date{color:var(--mut2);font-size:12.5px}
+  .glass{background:var(--glass);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);
+         border:1px solid var(--hair);box-shadow:var(--shadow)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0 16px}
+  .stat{border-radius:18px;padding:16px 20px;background:var(--glass);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--hair);box-shadow:var(--shadow)}
+  .stat .n{font-size:30px;font-weight:700;letter-spacing:-1px}
+  .stat .l{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin-top:3px;font-weight:600}
+  .dotline{display:flex;align-items:center;gap:7px}
+  .dot{width:9px;height:9px;border-radius:50%}
+  .d-applied{background:var(--green)} .d-pending{background:var(--orange)} .d-short{background:var(--gray)}
+  .d-todo{background:var(--gray)} .d-next{background:#5e5ce6} .d-rejected{background:#ff453a}
+  .hint{font-size:12.5px;color:var(--mut);border-radius:14px;padding:12px 16px;margin:8px 0 24px;
+        background:var(--glass2);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--hair)}
+  .hint b{color:var(--accent)}
+  .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start}
+  @media(max-width:1200px){.cols{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:680px){.cols{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+  .toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 20px}
+  .search{flex:1;min-width:220px;font-size:13px;color:var(--ink);border-radius:12px;padding:11px 15px;
+          background:var(--glass);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+          border:1px solid var(--hair);outline:none}
+  .search::placeholder{color:var(--mut2)}
+  .sortwrap{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);font-weight:600}
+  select{font-size:13px;color:var(--ink);border-radius:12px;padding:10px 13px;cursor:pointer;font-weight:600;
+         background:var(--glass);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+         border:1px solid var(--hair);outline:none}
+  .empty{font-size:12.5px;color:var(--mut2);text-align:center;padding:18px 6px;border:1px dashed var(--hair);border-radius:12px}
+  .insights{border-radius:20px;padding:18px 22px 20px;margin:0 0 20px;background:var(--glass);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--hair);box-shadow:var(--shadow)}
+  .insights h2{font-size:13px;font-weight:700;letter-spacing:-.2px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .ins-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  @media(max-width:680px){.ins-row{grid-template-columns:repeat(2,1fr)}}
+  .ins-m{background:rgba(255,255,255,.45);border:1px solid var(--hair);border-radius:13px;padding:11px 14px}
+  .ins-n{font-size:22px;font-weight:800;letter-spacing:-.5px}
+  .ins-l{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-top:2px;font-weight:600}
+  .ins-note{font-size:12px;color:var(--mut);margin-top:13px;display:flex;flex-wrap:wrap;gap:6px 16px}
+  .ins-sub{font-size:10.5px;letter-spacing:.5px;color:var(--mut2);font-weight:700;margin:16px 0 8px;text-transform:uppercase}
+  .ins-li{font-size:12.5px;color:var(--ink2);line-height:1.5;padding:7px 0;border-top:1px solid var(--line)}
+  .ins-date{color:var(--accent);font-weight:700;margin-right:6px;font-size:11.5px}
+  .ins-caveat{font-size:11px;color:var(--mut2);margin-top:12px;font-style:italic}
+  .col{border-radius:24px;padding:16px;background:var(--glass2);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid var(--hair);box-shadow:var(--shadow);transition:.15s;min-height:80px}
+  .col.dragover{outline:2px dashed var(--accent);outline-offset:-5px;background:rgba(10,132,255,.06)}
+  .card{cursor:grab}
+  .card:active{cursor:grabbing}
+  .moverow{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--mut);font-weight:600;margin-bottom:10px}
+  .moverow select{font-size:12.5px;padding:7px 11px}
+  .col h2{font-size:13px;letter-spacing:-.2px;margin-bottom:14px;display:flex;align-items:center;gap:9px;font-weight:650;color:var(--ink)}
+  .pill{font-size:11px;background:rgba(120,120,128,.16);color:var(--mut);border-radius:20px;padding:2px 9px;font-weight:600;margin-left:auto}
+  .card{position:relative;border-radius:18px;padding:15px 16px 13px;margin-bottom:12px;cursor:pointer;transition:.2s cubic-bezier(.22,1,.36,1);
+        background:var(--glass);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+        border:1px solid var(--hair);box-shadow:0 4px 16px rgba(31,38,135,.08)}
+  .card:hover{transform:translateY(-3px) scale(1.012);box-shadow:0 14px 38px rgba(31,38,135,.16);background:rgba(255,255,255,.7)}
+  .card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .role{font-size:14.5px;font-weight:650;line-height:1.25;letter-spacing:-.2px}
+  .co{font-size:12.5px;color:var(--mut);margin-top:2px;display:flex;align-items:center;gap:6px}
+  .score{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;
+         background:conic-gradient(var(--accent) calc(var(--p)*1%),rgba(120,120,128,.16) 0)}
+  .score span{width:35px;height:35px;border-radius:50%;background:rgba(255,255,255,.85);display:grid;place-items:center;font-size:12.5px;color:var(--ink)}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+  .tag{font-size:10.5px;padding:3px 9px;border-radius:8px;background:rgba(120,120,128,.14);color:var(--ink2);font-weight:550}
+  .tag.ag{background:rgba(10,132,255,.12);color:#0064c8}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:11px;border-top:1px solid var(--line);font-size:11px;color:var(--mut2)}
+  .foot .more{color:var(--accent);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .chip{font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:20px;display:inline-flex;align-items:center;gap:4px}
+  .chip.applied{background:rgba(52,199,89,.15);color:#1d8a3e}
+  .chip.pending{background:rgba(255,159,10,.16);color:#b6730a}
+  .chip.reach{background:rgba(10,132,255,.14);color:#0064c8}
+  .chip.rejected{background:rgba(255,59,48,.14);color:#c0392b}
+  .chip.next{background:rgba(94,92,230,.14);color:#4b48c4}
+  .chip.warm{background:rgba(255,149,0,.16);color:#b56b00}
+  .card.closed{opacity:.58}
+  .posted{margin-top:9px;font-size:11px;color:var(--mut2)}
+  /* modal */
+  .ov{position:fixed;inset:0;background:rgba(0,0,0,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+      display:none;align-items:flex-start;justify-content:center;padding:44px 16px;z-index:50;overflow:auto}
+  .ov.on{display:flex}
+  .modal{width:min(740px,100%);border-radius:26px;overflow:hidden;position:relative;
+         background:rgba(255,255,255,.72);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);
+         border:1px solid var(--hair);box-shadow:0 30px 90px rgba(0,0,0,.3)}
+  .mhead{padding:26px 30px 22px;border-bottom:1px solid var(--line)}
+  .mhead .r{font-size:22px;font-weight:700;letter-spacing:-.4px;max-width:90%}
+  .mhead .c{color:var(--mut);font-size:13.5px;margin-top:4px}
+  .mtags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+  .tabbar{display:flex;gap:6px;margin-top:18px}
+  .tab{font-size:12.5px;font-weight:600;padding:8px 15px;border-radius:10px;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--mut)}
+  .tab.active{background:rgba(255,255,255,.7);border-color:var(--hair);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.06)}
+  .tab:hover{color:var(--ink)}
+  .metaline{font-size:12px;color:var(--mut);margin:2px 0 4px}
+  .metaline a{color:var(--accent);font-weight:600}
+  .fineprint{font-size:11px;color:var(--mut2);margin-top:9px}
+  .mbody{padding:20px 30px 28px}
+  .sec{margin-top:22px}
+  .sec h3{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);margin-bottom:10px;font-weight:650}
+  .sec p{font-size:13.5px;line-height:1.6;color:var(--ink2)}
+  .glassbox{border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.5);border:1px solid var(--hair)}
+  .listing .row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;padding:3px 0}
+  .listing .k{color:var(--mut);font-weight:550}
+  .listing a.link{color:var(--accent);font-weight:600;font-size:12.5px;word-break:break-all;text-align:right}
+  .toggle{width:100%;text-align:left;display:flex;align-items:center;gap:11px;cursor:pointer;font-size:13.5px;font-weight:550;
+          border-radius:14px;padding:13px 16px;border:1px solid var(--hair);background:rgba(255,255,255,.5);color:var(--ink);transition:.2s}
+  .toggle .sw{width:42px;height:26px;border-radius:20px;background:rgba(120,120,128,.28);position:relative;flex:none;transition:.25s}
+  .toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.25s}
+  .toggle.on{background:rgba(52,199,89,.12);border-color:rgba(52,199,89,.4)}
+  .toggle.on .sw{background:var(--green)}
+  .toggle.on .sw::after{transform:translateX(16px)}
+  .crit{display:flex;flex-direction:column;gap:9px;margin-top:2px}
+  .crow{display:grid;grid-template-columns:135px 1fr 34px;align-items:center;gap:10px;font-size:12px;color:var(--ink2)}
+  .bar{height:8px;background:rgba(120,120,128,.16);border-radius:6px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .crow .v{color:var(--mut);text-align:right;font-weight:650}
+  .people{display:flex;flex-direction:column;gap:8px}
+  .person{display:flex;justify-content:space-between;align-items:center;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:500;
+          background:rgba(255,255,255,.5);border:1px solid var(--hair)}
+  .person a{color:var(--accent);font-weight:600;font-size:12px}
+  .msg{position:relative;border-radius:14px;padding:15px 16px 15px 16px;font-size:13px;line-height:1.6;white-space:pre-wrap;color:var(--ink2);
+       background:rgba(255,255,255,.5);border:1px solid var(--hair);font-family:-apple-system,BlinkMacSystemFont,"Inter",Helvetica,Arial,sans-serif}
+  .msg .copy{position:absolute;top:10px;right:10px}
+  .msg{padding-top:40px}
+  .copy{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.8);color:var(--accent);border:1px solid var(--hair);border-radius:9px;padding:5px 11px;font-size:11px;cursor:pointer;font-weight:600}
+  .copy:hover{background:#fff}
+  .btnrow{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .btn{flex:1;min-width:200px;text-align:center;padding:12px;border-radius:13px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid transparent;transition:.2s}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.primary:hover{background:#0064c8}
+  .btn.ghost{background:rgba(255,255,255,.55);border-color:var(--hair);color:var(--ink)}
+  .btn.ghost:hover{background:rgba(255,255,255,.8)}
+  .x{position:absolute;top:20px;right:24px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+     background:rgba(120,120,128,.16);color:var(--mut);cursor:pointer;font-size:17px;z-index:2}
+  .x:hover{background:rgba(120,120,128,.28)}
+  .pagefoot{color:var(--mut2);font-size:11px;margin-top:26px;text-align:right}
+</style></head>
+<body>
+  <div class="head">
+    <div><h1>Actively — Job Tracker</h1>
+      <div class="sub">Your name · your target roles &nbsp;·&nbsp; your locations &nbsp;·&nbsp; your comp range (edit in this file)</div></div>
+    <div class="date">Click a role for details · drag cards between columns</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n" id="s-todo">0</div><div class="l dotline"><span class="dot d-todo"></span>To do</div></div>
+    <div class="stat"><div class="n" id="s-applied">0</div><div class="l dotline"><span class="dot d-applied"></span>Applied</div></div>
+    <div class="stat"><div class="n" id="s-next">0</div><div class="l dotline"><span class="dot d-next"></span>Next round</div></div>
+    <div class="stat"><div class="n" id="s-rejected">0</div><div class="l dotline"><span class="dot d-rejected"></span>Rejected</div></div>
+  </div>
+
+  <div class="hint">💡 <b>Tip:</b> Click a card for full details, fit score, key people, and outreach messages. Use the <b>Reached out</b> toggle inside a role to mark contact. Sort and filter below.</div>
+
+  <div class="toolbar">
+    <input id="filter" class="search" type="search" placeholder="Filter by company, role, tag, or location…" oninput="render()">
+    <label class="sortwrap">Sort by
+      <select id="sortby" onchange="render()">
+        <option value="relevance">Relevance (fit score)</option>
+        <option value="date">Date posted (newest)</option>
+        <option value="az">Company A–Z</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="insights" id="insights"></div>
+
+  <div class="cols">
+    <div class="col" data-bk="todo" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="drop(event)"><h2><span class="dot d-todo"></span> To do <span class="pill" id="cnt-todo"></span></h2><div id="todo"></div></div>
+    <div class="col" data-bk="applied" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="drop(event)"><h2><span class="dot d-applied"></span> Applied <span class="pill" id="cnt-applied"></span></h2><div id="applied"></div></div>
+    <div class="col" data-bk="next" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="drop(event)"><h2><span class="dot d-next"></span> Next round <span class="pill" id="cnt-next"></span></h2><div id="next"></div></div>
+    <div class="col" data-bk="rejected" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="drop(event)"><h2><span class="dot d-rejected"></span> Rejected <span class="pill" id="cnt-rejected"></span></h2><div id="rejected"></div></div>
+  </div>
+  <div class="pagefoot">Example data — replace ROLES/KP/CONN in this file with your own. Built with Actively.</div>
+
+  <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+
+<script>
+const ROLES=[
+{status:"short",company:"Acme AI",role:"Senior Product Manager",pay:"$150-190K",loc:"Toronto / Remote",tags:["AI/ML","B2B SaaS"],score:90,
+ url:"https://example.com/jobs/senior-pm",posted:"recent",li:"https://www.linkedin.com/search/results/people/?keywords=Acme%20product",note:"",
+ summary:"EXAMPLE role. Senior PM owning a core product surface at an AI startup. Replace ROLES in this file with your own roles.",
+ why:"EXAMPLE: a sentence or two on why this role fits you (your most relevant wins + skills).",
+ crit:[["Role / title match",92],["AI / agentic depth",88],["Seniority",90],["Location fit",95],["Comp in range",88]],
+ email:`Subject: Senior Product Manager - applying
+
+Hi [Name],
+
+[Two lines on why you are a strong fit: your most relevant win and how you work.]
+
+Would love a quick chat.
+
+[Your Name]`,
+ referral:`Hi [Name]! I am applying for the Senior PM role at Acme AI and saw we are connected. [One line on fit.] If you would be open to a referral or intro, I would really appreciate it. Thanks!`},
+{status:"applied",company:"Globex",role:"AI Product Manager",pay:"$140-180K",loc:"Remote (Canada)",tags:["AI/ML","Fintech"],score:86,
+ url:"https://example.com/jobs/ai-pm",posted:"recent",li:"https://www.linkedin.com/search/results/people/?keywords=Globex%20product",note:"Submitted (example)",
+ summary:"EXAMPLE applied role. Drag cards between columns, or use the Move-to dropdown inside a card.",
+ why:"EXAMPLE why-fit.",
+ crit:[["Role / title match",88],["AI / agentic depth",84],["Seniority",86],["Location fit",100],["Comp in range",85]],
+ email:`Subject: AI Product Manager - applying
+
+Hi [Name],
+
+[Your note.]
+
+[Your Name]`,
+ referral:`Hi [Name]! I just applied to the AI PM role at Globex. [One line.] Open to a referral? Thanks!`},
+{status:"short",company:"Initech",role:"Founding Product Manager",pay:"Not listed",loc:"Toronto (Onsite)",tags:["Founding PM","Startup"],score:84,
+ url:"https://example.com/jobs/founding-pm",posted:"recent",li:"https://www.linkedin.com/search/results/people/?keywords=Initech%20founder",note:"",
+ summary:"EXAMPLE founding-PM role at an early startup.",
+ why:"EXAMPLE why-fit.",
+ crit:[["Role / title match",90],["AI / agentic depth",80],["Seniority",82],["Location fit",92],["Comp in range",80]],
+ email:`Subject: Founding PM - applying
+
+Hi [Name],
+
+[Your note.]
+
+[Your Name]`,
+ referral:`Hi [Name]! Applying to the Founding PM role at Initech. [One line.] Open to an intro? Thanks!`}
+];
+const KP={
+"Acme AI":{product:[["Jane Doe","VP Product","https://www.linkedin.com/"],[null,"Senior PM (find via search)",null]],talent:[["John Smith","Technical Recruiter","https://www.linkedin.com/"],[null,"Head of Talent",null],[null,"Recruiter",null]]},
+"Globex":{product:[[null,"Head of Product",null],[null,"Senior PM",null]],talent:[[null,"Technical Recruiter",null],[null,"Talent Acquisition",null],[null,"People Ops",null]]},
+"Initech":{product:[[null,"Founder / CEO",null],[null,"Head of Product",null]],talent:[[null,"Recruiter",null],[null,"Head of Talent",null],[null,"People Ops",null]]}
+};
+const CONN={
+"Acme AI":[["Alex Example","Senior Product Manager","https://www.linkedin.com/"]]
+};
+const STAGE={"Acme AI":"growth","Globex":"growth","Initech":"startup"};
+const OUTCOMES={
+  "Globex":{applied:"2026-01-15",responded:null,result:"awaiting"}
+};
+const LEARNINGS=[
+  {date:"Example",text:"Log a dated observation + hypothesis + action after each outcome (rejection, interview, offer). These compound into guidance as your volume grows."}
+];
+const OUTKEY="tracker_outreach_v1";
+function oid(r){return r.company.toLowerCase().replace(/[^a-z0-9]+/g,'-')}
+function getOut(){try{return JSON.parse(localStorage.getItem(OUTKEY)||"{}")}catch(e){return {}}}
+function setOut(o){try{localStorage.setItem(OUTKEY,JSON.stringify(o))}catch(e){}}
+function isOut(r){var ls=getOut()[oid(r)];return ls===undefined?!!r.out:ls;}
+function toggleOut(i){const r=ROLES[i];const o=getOut();const id=oid(r);o[id]=!isOut(r);setOut(o);render();openRole(i,'ou')}
+
+const STKEY="tracker_status_v1";
+function getStatusOv(){try{return JSON.parse(localStorage.getItem(STKEY)||"{}")}catch(e){return {}}}
+function setStatusOv(o){try{localStorage.setItem(STKEY,JSON.stringify(o))}catch(e){}}
+function col(r){ var ov=getStatusOv()[r.company]; if(ov) return ov; if(r.rejected) return "rejected"; if(r.status==="next") return "next"; if(r.status==="applied") return "applied"; return "todo"; }
+function moveCard(i,bucket){ var r=ROLES[i]; var o=getStatusOv(); o[r.company]=bucket; setStatusOv(o); render(); }
+function drag(e,i){ e.dataTransfer.setData("text/plain",i); e.dataTransfer.effectAllowed="move"; }
+function dragOver(e){ e.preventDefault(); e.currentTarget.classList.add("dragover"); }
+function dragLeave(e){ e.currentTarget.classList.remove("dragover"); }
+function drop(e){ e.preventDefault(); e.currentTarget.classList.remove("dragover"); var i=parseInt(e.dataTransfer.getData("text/plain"),10); var bk=e.currentTarget.getAttribute("data-bk"); if(!isNaN(i)&&bk) moveCard(i,bk); }
+const BUCKETS=[["todo","To do"],["applied","Applied"],["next","Next round"],["rejected","Rejected"]];
+function pdate(r){ var s=(r.posted||"").split("·")[0].trim(); var t=Date.parse(s); return isNaN(t)?0:t; }
+function matchFilter(r){ var q=(document.getElementById("filter").value||"").toLowerCase().trim(); if(!q) return true;
+  return (r.company+" "+r.role+" "+r.loc+" "+r.pay+" "+r.tags.join(" ")).toLowerCase().indexOf(q)>=0; }
+function statusChip(r){
+  var c=col(r);
+  if(c==="rejected") return "";
+  if(c==="next") return `<span class="chip next">🎉 Next round</span>`;
+  if(c==="applied") return `<span class="chip applied">✓ Applied</span>`;
+  if(r.status==="pending") return `<span class="chip pending">⏳ ${r.note||"Pending"}</span>`;
+  return "";
+}
+function cardHtml(r,i){
+  const out=isOut(r);
+  const tags=[`<span class="tag">${r.pay}</span>`,`<span class="tag">${r.loc}</span>`]
+    .concat(r.tags.map(t=>`<span class="tag ${/agent/i.test(t)?'ag':''}">${t}</span>`)).join("");
+  var nConn=(CONN[r.company]||[]).length;
+  const chips=[statusChip(r),out?`<span class="chip reach">🤝 Reached out</span>`:"",nConn?`<span class="chip warm">🔗 ${nConn} warm intro${nConn>1?'s':''}</span>`:"",col(r)==="rejected"?`<span class="chip rejected">✕ ${r.rejected?("Not moving forward · "+r.rejected):"Rejected"}</span>`:""].filter(Boolean).join("");
+  return `<div class="card ${col(r)==="rejected"?'closed':''}" draggable="true" ondragstart="drag(event,${i})" onclick="openRole(${i})">
+    <div class="top"><div><div class="role">${r.role}</div><div class="co">${r.company}</div></div>
+      <div class="score" style="--p:${r.score}"><span>${r.score}</span></div></div>
+    <div class="meta">${tags}</div>
+    ${chips?`<div class="chips">${chips}</div>`:""}
+    <div class="posted">🗓️ Posted ${r.posted}</div>
+    <div class="foot"><span>${(function(){var c=col(r);return c==="rejected"?"Closed":c==="next"?"Advanced 🎉":c==="applied"?(r.note||"Applied"):(r.status==="pending"?"Applying next week":"Not yet applied");})()}</span><span class="more">Details ›</span></div>
+  </div>`;
+}
+function render(){
+  const COLS=["todo","applied","next","rejected"];
+  const buckets={todo:[],applied:[],next:[],rejected:[]};
+  ROLES.forEach((r,i)=>{ if(matchFilter(r)) buckets[col(r)].push(i); });
+  const mode=document.getElementById("sortby").value;
+  function cmp(ia,ib){var a=ROLES[ia],b=ROLES[ib];
+    if(mode==="date")return pdate(b)-pdate(a);
+    if(mode==="az")return a.company.localeCompare(b.company);
+    return b.score-a.score;}
+  COLS.forEach(function(c){
+    buckets[c].sort(cmp);
+    document.getElementById(c).innerHTML=buckets[c].length?buckets[c].map(i=>cardHtml(ROLES[i],i)).join(""):'<div class="empty">None yet</div>';
+    document.getElementById("cnt-"+c).textContent=buckets[c].length;
+    var st=document.getElementById("s-"+c); if(st) st.textContent=buckets[c].length;
+  });
+  renderInsights();
+}
+function critRows(c){return c.map(([l,v])=>`<div class="crow"><span>${l}</span><div class="bar"><i style="width:${v}%"></i></div><span class="v">${v}</span></div>`).join("")}
+function peopleRows(r){return r.people.map(([t,q])=>`<div class="person"><span>${t}</span><a target="_blank" href="https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(q)}">Find on LinkedIn ›</a></div>`).join("")}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function host(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}}
+const OUTREACH_CLOSE=`
+
+P.S. I know your inbox is full — to make this a 5-second reply, just send back a number:
+1 — Let's find 15 minutes
+2 — Not the right fit right now
+3 — Send a one-pager/resume and I'll pass it to the right person`;
+function openRole(i,tab){
+  const r=ROLES[i];const out=isOut(r);
+  var nConn=(CONN[r.company]||[]).length;
+  document.getElementById("modal").innerHTML=`
+    <span class="x" onclick="closeRole()">✕</span>
+    <div class="mhead"><div class="r">${r.role}</div><div class="c">${r.company} · ${r.loc} · ${r.pay}</div>
+      <div class="mtags">${r.tags.map(t=>`<span class="tag ${/agent/i.test(t)?'ag':''}">${t}</span>`).join("")}
+      <span class="tag">Fit ${r.score}/100</span>${statusChip(r)}${r.rejected?`<span class="chip rejected">✕ ${r.rejected}</span>`:""}</div>
+      <div class="tabbar">
+        <button class="tab" data-t="ov" onclick="mtab(this,'ov')">Overview</button>
+        <button class="tab" data-t="pe" onclick="mtab(this,'pe')">People${nConn?` · ${nConn}🔗`:""}</button>
+        <button class="tab" data-t="ou" onclick="mtab(this,'ou')">Outreach</button>
+      </div></div>
+    <div class="mbody">
+      <div class="tabpanel" id="tp-ov">
+        <div class="moverow">Move to bucket:
+          <select onchange="moveCard(${i},this.value);openRole(${i},'ov')">
+            ${BUCKETS.map(b=>`<option value="${b[0]}" ${col(r)===b[0]?'selected':''}>${b[1]}</option>`).join("")}
+          </select></div>
+        <div class="metaline"><a target="_blank" href="${r.url}">${host(r.url)} ↗</a> &nbsp;·&nbsp; Posted ${r.posted}</div>
+        <div class="sec"><h3>Role summary</h3><p>${r.summary}</p></div>
+        <div class="sec"><h3>Why this fits you</h3><p>${r.why}</p></div>
+        <div class="sec"><h3>Fit score — ${r.score}/100</h3><div class="crit">${critRows(r.crit)}</div></div>
+      </div>
+      <div class="tabpanel" id="tp-pe" style="display:none">
+        <div class="sec"><h3>🔗 Your warm intros (1st-degree)</h3><div class="people">${connRows(r)}</div></div>
+        <div class="sec"><h3>Key people</h3><div class="people">${keyPeopleRows(r)}</div>
+          <p class="fineprint">Emails via Apollo at apply time.</p></div>
+      </div>
+      <div class="tabpanel" id="tp-ou" style="display:none">
+        <div class="sec"><div class="toggle ${out?'on':''}" onclick="toggleOut(${i})"><span class="sw"></span>
+          <span>${out?"Reached out to the team ✓":"Mark as reached out to team"}</span></div></div>
+        <div class="sec"><h3>Outreach email</h3><div class="msg"><button class="copy" onclick="cp(this)">Copy</button>${esc(r.email+OUTREACH_CLOSE)}</div></div>
+        <div class="sec"><h3>Referral message</h3><div class="msg"><button class="copy" onclick="cp(this)">Copy</button>${esc(r.referral)}</div></div>
+        <div class="btnrow">
+          <a class="btn primary" target="_blank" href="${r.url}">Open job posting ↗</a>
+          <a class="btn ghost" target="_blank" href="${r.li}">Search on LinkedIn ↗</a>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById("ov").classList.add("on");
+  var t=tab||"ov";
+  var tb=document.querySelector('.tabbar .tab[data-t="'+t+'"]'); if(tb) mtab(tb,t);
+}
+function mtab(btn,id){
+  ["ov","pe","ou"].forEach(p=>document.getElementById("tp-"+p).style.display=(p===id?"block":"none"));
+  Array.from(btn.parentElement.children).forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+}
+function closeRole(){document.getElementById("ov").classList.remove("on")}
+function cp(b){const t=b.parentElement.innerText.replace(/^Copy\s*/,"");navigator.clipboard.writeText(t.trim());b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy",1400)}
+document.getElementById("ov").addEventListener("click",e=>{if(e.target.id==="ov")closeRole()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeRole()});
+render();
+</script>
+</body></html>

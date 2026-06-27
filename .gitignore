@@ -1,0 +1,33 @@
+# ── Keep personal & third-party data OUT of version control ──
+
+# Your live tracker (with real roles/people) — only the template is shared
+job-tracker.html
+
+# Resumes / cover letters / any personal docs
+*.pdf
+*.docx
+resume/
+cover-letters/
+
+# Contact exports & any spreadsheets (NEVER commit a LinkedIn connections export)
+*.csv
+Connections.csv
+linkedin-contacts.csv
+
+# Proficiently / local job-search working data
+.proficiently/
+application-data.md
+job-history.md
+profile.md
+preferences.md
+learnings.md
+
+# Tooling / OS / editor cruft
+.gstack/
+.claude/
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+.env
+.env.*
