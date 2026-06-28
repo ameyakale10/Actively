@@ -22,12 +22,33 @@ It's built to be driven by an AI agent (Claude Code) that searches for roles, ta
 
 Everything is plain HTML/CSS/JS in one file. Edit the `ROLES`, `KP` (key people), `CONN` (your connections), `OUTCOMES`, and `LEARNINGS` arrays near the top of the `<script>` to make it yours.
 
-## Quick start
+## Requirements
 
-1. Copy `job-tracker.template.html` to `job-tracker.html`.
-2. Open it in your browser.
-3. Edit the `ROLES` array (and `KP` / `CONN`) with your real roles, or have Claude Code populate it for you.
-4. Bookmark it. As your status changes, drag cards between columns — it's remembered in your browser.
+- **A browser** — to use the tracker by itself, that's all you need.
+- **[Claude Code](https://claude.com/claude-code)** — to get the AI-driven workflow (search, tailor, apply, find contacts, auto-update the board).
+- **[Proficiently plugin](https://github.com/proficientlyjobs/proficiently-claude-skills)** (recommended) — the job-search / resume-tailoring / apply skills Actively builds on. Install it in Claude Code as a plugin.
+- *(Optional)* **Apollo** + **Gmail** connectors for verified contact emails and outreach drafts.
+
+## Setup
+
+```bash
+git clone https://github.com/<you>/Actively.git
+cd Actively
+cp job-tracker.template.html job-tracker.html   # your private working copy (gitignored)
+open job-tracker.html                           # or just double-click it
+```
+
+**Use it standalone:** edit the `ROLES`, `KP` (key people), and `CONN` (your connections) arrays near the top of the `<script>` in `job-tracker.html`. No build step.
+
+**Use it with Claude Code (the real power):**
+1. Open this folder in Claude Code. It reads [`CLAUDE.md`](./CLAUDE.md) — the agent operating guide — and learns how to run Actively.
+2. Install the Proficiently plugin and run `/proficiently:setup` (resume, preferences, work-history).
+3. Ask Claude to *"find roles and update my Actively tracker."* It searches, scores fit, researches key people, cross-references your LinkedIn connections for warm intros, drafts outreach, and updates `job-tracker.html`.
+4. You review, then do every send and submit yourself.
+
+See [`CLAUDE.md`](./CLAUDE.md) for the full data model and conventions, so you (or your agent) can populate the board correctly.
+
+As your status changes, drag cards between columns — it's remembered in your browser.
 
 ## How it's meant to be used (with Claude Code)
 
